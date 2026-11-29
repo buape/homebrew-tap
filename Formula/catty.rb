@@ -5,24 +5,24 @@ class Catty < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/buape/catty/releases/download/v0.6.3/catty-0.6.3-darwin-arm64.tar.gz"
-      sha256 "16c0936b4116ba987b72f72d6da0fc7b4d3d2145414406eac6f63c1aaa87a9ae"
+      url "https://github.com/buape/catty/releases/download/v0.6.4/catty-0.6.4-darwin-arm64.tar.gz"
+      sha256 "2cfed148734b8858404cc881c16102807ea7d9f8179651b680726d525df5a81a"
     end
 
     on_intel do
-      url "https://github.com/buape/catty/releases/download/v0.6.3/catty-0.6.3-darwin-amd64.tar.gz"
-      sha256 "b8e3e40db6b9e2eda93b351f5839f00173107bd0cd6df425d629614f8fe53632"
+      url "https://github.com/buape/catty/releases/download/v0.6.4/catty-0.6.4-darwin-amd64.tar.gz"
+      sha256 "de6f09700f353f10715ea40d4aaf9f5fe9a62f45d92693ccddd6c40b846a2426"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/buape/catty/releases/download/v0.6.3/catty-0.6.3-linux-amd64.tar.gz"
-      sha256 "399c6fa7c54f23d95ae305fa955875c57a0b9bd9615c26e7fe549882c815b253"
+      url "https://github.com/buape/catty/releases/download/v0.6.4/catty-0.6.4-linux-amd64.tar.gz"
+      sha256 "b29936fdaacb4c974bec2725f2b6a37ac94ab9239dcf4ead7a581c72feca4520"
     end
 
     on_arm do
-      disable! date: "2026-11-17", because: "catty does not provide Linux ARM builds"
+      disable! date: "2026-11-29", because: "catty does not provide Linux ARM builds"
     end
   end
 
