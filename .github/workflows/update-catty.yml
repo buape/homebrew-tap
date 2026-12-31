@@ -108,14 +108,31 @@ jobs:
 
       - name: Commit formula
         env:
-          BUAPEBOT_PAT: ${{ secrets.BUAPEBOT_PAT }}
+          GH_TOKEN: ${{ secrets.BUAPEBOT_PAT }}
+          TAG: ${{ steps.release.outputs.tag }}
         run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_TYPE" == branch ]]
           git add Formula/catty.rb
           if git diff --cached --quiet -- Formula/catty.rb; then
             echo "Formula already up to date."
             exit 0
           fi
-          git config user.name "buapebot"
-          git config user.email "119761697+buapebot@users.noreply.github.com"
-          git commit -m "chore: update catty to ${{ steps.release.outputs.tag }}"
-          git push "https://x-access-token:${BUAPEBOT_PAT}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+          HEAD_OID="$(git rev-parse HEAD)"
+          export HEAD_OID
+          python3 - <<'PY'
+          import base64, json, os, pathlib
+          payload = {
+              "query": "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid signature { isValid } } } }",
+              "variables": {"input": {
+                  "branch": {"repositoryNameWithOwner": os.environ["GITHUB_REPOSITORY"], "branchName": os.environ["GITHUB_REF_NAME"]},
+                  "expectedHeadOid": os.environ["HEAD_OID"],
+                  "message": {"headline": "chore: update catty to " + os.environ["TAG"]},
+                  "fileChanges": {"additions": [{"path": "Formula/catty.rb", "contents": base64.b64encode(pathlib.Path("Formula/catty.rb").read_bytes()).decode()}]},
+              }},
+          }
+          pathlib.Path(os.environ["RUNNER_TEMP"], "catty-formula-commit.json").write_text(json.dumps(payload))
+          PY
+          signature_valid="$(gh api graphql --input "$RUNNER_TEMP/catty-formula-commit.json" \
+            --jq '.data.createCommitOnBranch.commit.signature.isValid')"
+          [[ "$signature_valid" == true ]]

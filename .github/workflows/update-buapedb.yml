@@ -122,5 +122,6 @@ jobs:
           }
           pathlib.Path(os.environ["RUNNER_TEMP"], "buapedb-formula-commit.json").write_text(json.dumps(payload))
           PY
-          gh api graphql --input "$RUNNER_TEMP/buapedb-formula-commit.json" \
-            --jq '.data.createCommitOnBranch.commit.signature.isValid' | grep -qx true
+          signature_valid="$(gh api graphql --input "$RUNNER_TEMP/buapedb-formula-commit.json" \
+            --jq '.data.createCommitOnBranch.commit.signature.isValid')"
+          [[ "$signature_valid" == true ]]
